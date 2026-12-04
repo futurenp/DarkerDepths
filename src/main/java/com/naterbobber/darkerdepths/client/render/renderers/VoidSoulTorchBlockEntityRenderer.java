@@ -17,12 +17,18 @@ import net.minecraft.world.level.block.WallTorchBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
 @OnlyIn(Dist.CLIENT)
 public class VoidSoulTorchBlockEntityRenderer implements BlockEntityRenderer<VoidSoulTorchBlockEntity> {
     public static final ModelResourceLocation STANDING_GLOW = ModelResourceLocation.standalone(DarkerDepths.id("block/void_soul_torch_glow"));
     public static final ModelResourceLocation WALL_GLOW = ModelResourceLocation.standalone(DarkerDepths.id("block/wall_void_soul_torch_glow"));
     public static final ModelResourceLocation STANDING_SHELL = ModelResourceLocation.standalone(DarkerDepths.id("block/void_soul_torch_shell"));
     public static final ModelResourceLocation WALL_SHELL = ModelResourceLocation.standalone(DarkerDepths.id("block/wall_void_soul_torch_shell"));
+    private static final List<Consumer<MultiBufferSource.BufferSource>> PENDING_RENDERS = new ArrayList<>();
+
     private final BlockRenderDispatcher renderer;
     private final RenderType cubeRenderType;
     private final RenderType renderType;
@@ -35,6 +41,22 @@ public class VoidSoulTorchBlockEntityRenderer implements BlockEntityRenderer<Voi
 
     @Override
     public void render(VoidSoulTorchBlockEntity torch, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight, int packedOverlay) {
+        var deferredPose = new PoseStack();
+        deferredPose.mulPose(poseStack.last().pose());
+        PENDING_RENDERS.add(lateBuffers -> this.renderTorch(torch, deferredPose, lateBuffers, packedOverlay));
+    }
+
+    public static void renderAfterTranslucentBlocks(MultiBufferSource.BufferSource buffers) {
+        try {
+            for (var render : PENDING_RENDERS) {
+                render.accept(buffers);
+            }
+        } finally {
+            PENDING_RENDERS.clear();
+        }
+    }
+
+    private void renderTorch(VoidSoulTorchBlockEntity torch, PoseStack poseStack, MultiBufferSource.BufferSource buffers, int packedOverlay) {
         var state = torch.getBlockState();
         boolean wall = state.hasProperty(WallTorchBlock.FACING);
         var modelManager = this.renderer.getBlockModelShaper().getModelManager();
@@ -42,18 +64,22 @@ public class VoidSoulTorchBlockEntityRenderer implements BlockEntityRenderer<Voi
         var shell = modelManager.getModel(wall ? WALL_SHELL : STANDING_SHELL);
 
         poseStack.pushPose();
+
         if (wall) {
             var facing = state.getValue(WallTorchBlock.FACING);
             poseStack.translate(0.5D, 0.5D, 0.5D);
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() - 90.0F));
             poseStack.translate(-0.5D, -0.5D, -0.5D);
         }
+
         poseStack.pushPose();
+
         double shellX = wall ? (2.0D + Math.sin(Math.PI / 8.0D) * 2.0D) / 16.0D : 0.5D;
         double shellY = wall ? (9.0D + Math.cos(Math.PI / 8.0D) * 2.0D) / 16.0D : 9.0D / 16.0D;
         poseStack.translate(shellX, shellY, 0.5D);
         poseStack.scale(-1.0F, -1.0F, -1.0F);
         poseStack.translate(-shellX, -shellY, -0.5D);
+
         this.renderer.getModelRenderer().renderModel(
                 poseStack.last(),
                 buffers.getBuffer(this.cubeRenderType),
@@ -62,7 +88,11 @@ public class VoidSoulTorchBlockEntityRenderer implements BlockEntityRenderer<Voi
                 1.0F, 1.0F, 1.0F,
                 LightTexture.FULL_BRIGHT,
                 packedOverlay);
+
         poseStack.popPose();
+
+        buffers.endBatch(this.cubeRenderType);
+
         this.renderer.getModelRenderer().renderModel(
                 poseStack.last(),
                 buffers.getBuffer(this.renderType),
@@ -71,6 +101,9 @@ public class VoidSoulTorchBlockEntityRenderer implements BlockEntityRenderer<Voi
                 1.0F, 1.0F, 1.0F,
                 LightTexture.FULL_BRIGHT,
                 packedOverlay);
+
         poseStack.popPose();
+
+        buffers.endBatch(this.renderType);
     }
 }

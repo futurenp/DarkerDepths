@@ -1,6 +1,7 @@
 package com.naterbobber.darkerdepths.client.events;
 
 import com.naterbobber.darkerdepths.client.DynamicLightHandler;
+import com.naterbobber.darkerdepths.client.render.renderers.VoidSoulTorchBlockEntityRenderer;
 import com.naterbobber.darkerdepths.client.screen_effects.SoulBindingBlackoutHandler;
 import com.naterbobber.darkerdepths.client.screen_effects.render.SoulBindingBlackoutRenderer;
 import com.naterbobber.darkerdepths.client.screen_effects.render.ScorcherFlashRenderer;
@@ -31,6 +32,10 @@ public class ClientEvents {
     @SubscribeEvent
     public void onRenderLevel(RenderLevelStageEvent event) {
         var camera = event.getCamera();
+
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            VoidSoulTorchBlockEntityRenderer.renderAfterTranslucentBlocks(Minecraft.getInstance().renderBuffers().bufferSource());
+        }
 
         if(event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             ScorcherFlashRenderer.render(camera);
