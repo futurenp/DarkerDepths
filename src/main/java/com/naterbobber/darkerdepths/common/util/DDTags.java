@@ -76,6 +76,7 @@ public class DDTags {
     public static class Biomes {
         private static final TagFactory<Biome> TAGS = make(Registries.BIOME);
 
+        public static final TagKey<Biome> DARKER_DEPTHS_BIOMES = TAGS.create("darker_depths_biome");
         public static final TagKey<Biome> HAS_ROPE_MINE_FOREST = TAGS.create("has_structure/rope_mine_forest");
         public static final TagKey<Biome> HAS_ROPE_MINE_DESERT = TAGS.create("has_structure/rope_mine_desert");
         public static final TagKey<Biome> HAS_PETRIFIED_MINESHAFT = TAGS.create("has_structure/petrified_mineshaft");
