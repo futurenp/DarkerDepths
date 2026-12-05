@@ -41,40 +41,40 @@ public class DDConfigBuilder {
         builder.push("Terrablender");
         OVERWORLD_BIOME_WEIGHT_TERRABLENDER = builder.comment("Darker Depths Terrablender region weight").defineInRange("weight", 4, 0, Integer.MAX_VALUE);
         USE_DEFAULTS_TERRABLENDER = builder
-                .comment("Biome parameters are set to much more lenient values for Terrablender due to regions. To disable the defaults and use the config parameters, set this to false.")
+                .comment("Use the built-in biome parameter defaults with TerraBlender. Set this to false to use the ranges in this config.")
                 .define("use_default_biome_params_terrablender", true);
         builder.pop();
-        builder.comment("These values will only be used when using biolith unless defaults for Terrablender are turned off.");
+        builder.comment("Biolith uses these values. TerraBlender uses them when its built-in defaults are turned off.");
         var sandyCatacombsDefaults = new DDBiomeConfigBuilder.Defaults(
-                0.5, 0.9,
-                -0.8, -0.1,
-                0.2, 0.3,
-                -0.2, 0.7,
-                -1.0, 1.0,
-                0.3, 1.5,
-                0.0
+                0.65, 1.0,
+                -1.0, -0.25,
+                0.2, 0.25,
+                -0.4, 1.0,
+                -1.0, 0.0,
+                0.25, 1.0,
+                0.15
         );
         SANDY_CATACOMBS = DDBiomeConfigBuilder.create(builder, "sandy_catacombs", sandyCatacombsDefaults);
 
         var glowshroomForestDefaults = new DDBiomeConfigBuilder.Defaults(
-                0.4, 1,
-                0.6, 1.2,
+                0.5, 1.0,
+                0.6, 1.0,
+                -0.8, 0.4,
                 -0.5, 0.5,
-                0.1, 0.5,
-                -1.0, 1.0,
-                0.3, 0.9,
-                0.0
+                -0.4, 0.4,
+                0.2, 0.7,
+                0.15
         );
         GLOWSHROOM_FOREST = DDBiomeConfigBuilder.create(builder, "glowshroom_forest", glowshroomForestDefaults);
 
         var moltenCavernDefaults = new DDBiomeConfigBuilder.Defaults(
-                -1.0, 0.7,
-                -0.3, 1.0,
-                0.55, 0.7,
-                -0.4, 0.4,
-                -1.0, 1.0,
-                0.7, 2.0,
-                0.0
+                -0.5, 0.5,
+                -1.0, 0.0,
+                0.42, 0.5,
+                0.0, 1.0,
+                0.2, 2.0,
+                0.6, 1.5,
+                0.2
         );
         MOLTEN_CAVERN = DDBiomeConfigBuilder.create(builder, "molten_cavern", moltenCavernDefaults);
         builder.pop();

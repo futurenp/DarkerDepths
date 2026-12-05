@@ -5,6 +5,7 @@ import com.naterbobber.darkerdepths.common.config.builders.DDBiomeConfigBuilder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
@@ -22,18 +23,32 @@ public record BiomeParameters(
         boolean enabled
 ) {
     public static BiomeParameters fromConfigWithMapper(@Nullable Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper, DDBiomeConfigBuilder config, @Nullable ResourceKey<Biome> biomeResourceKey) {
+        return fromConfigWithMapper(mapper, config, biomeResourceKey, false);
+    }
+
+    public static BiomeParameters fromConfigWithMapper(@Nullable Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper,
+                                                       DDBiomeConfigBuilder config, @Nullable ResourceKey<Biome> biomeResourceKey,
+                                                       boolean useDefaults) {
         return new BiomeParameters(
                 mapper,
-                Climate.Parameter.span(config.tempMin().get().floatValue(), config.tempMax().get().floatValue()),
-                Climate.Parameter.span(config.humidityMin().get().floatValue(), config.humidityMax().get().floatValue()),
-                Climate.Parameter.span(config.continentalnessMin().get().floatValue(), config.continentalnessMax().get().floatValue()),
-                Climate.Parameter.span(config.erosionMin().get().floatValue(), config.erosionMax().get().floatValue()),
-                Climate.Parameter.span(config.weirdnessMin().get().floatValue(), config.weirdnessMax().get().floatValue()),
-                Climate.Parameter.span(config.depthMin().get().floatValue(), config.depthMax().get().floatValue()),
-                config.offset().get().floatValue(),
+                span(config.tempMin(), config.tempMax(), useDefaults),
+                span(config.humidityMin(), config.humidityMax(), useDefaults),
+                span(config.continentalnessMin(), config.continentalnessMax(), useDefaults),
+                span(config.erosionMin(), config.erosionMax(), useDefaults),
+                span(config.weirdnessMin(), config.weirdnessMax(), useDefaults),
+                span(config.depthMin(), config.depthMax(), useDefaults),
+                value(config.offset(), useDefaults),
                 biomeResourceKey,
                 config.enabled().get()
         );
+    }
+
+    private static Climate.Parameter span(ModConfigSpec.DoubleValue min, ModConfigSpec.DoubleValue max, boolean useDefaults) {
+        return Climate.Parameter.span(value(min, useDefaults), value(max, useDefaults));
+    }
+
+    private static float value(ModConfigSpec.DoubleValue config, boolean useDefaults) {
+        return (useDefaults ? config.getDefault() : config.get()).floatValue();
     }
 
     public static BiomeParameters fromConfig(DDBiomeConfigBuilder config, ResourceKey<Biome> biomeResourceKey) {

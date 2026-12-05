@@ -229,6 +229,39 @@ public class DDBlocks {
     public static final DeferredBlock<AmethystClusterBlock> AMBER_CLUSTER = registerBlock("amber_cluster",
             () -> new AmberClusterBlock(6, 3, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(1.0f).sound(SoundType.SMALL_AMETHYST_BUD).lightLevel(value -> 7)));
 
+    private static final List<String> TOMB_TYPES = ImmutableList.of(
+            "duskrock",
+            "darkslate",
+            "aridrock",
+            "glist",
+            "grimestone",
+            "andesite",
+            "granite",
+            "basalt",
+            "blackstone",
+            "diorite",
+            "tuff",
+            "deepslate",
+            "calcite",
+            "dripstone",
+            "prismarine",
+            "dark_prismarine"
+    );
+
+    public static final Map<String, DeferredBlock<TombBlock>> TOMBS = new HashMap<>();
+
+    static {
+        Supplier<TombBlock> supplier = () -> new TombBlock(blockProperties(4.0f, 10.0f, SoundType.DEEPSLATE, true).noOcclusion());
+        TOMB_TYPES.forEach(name -> {
+            if(name.equals("duskrock")) {
+                name = "tomb";
+            } else {
+                name += "_tomb";
+            }
+
+            TOMBS.put(name, registerBlock(name, supplier));
+        });
+    }
 
     public static final DeferredBlock<RotatableDarkslateBlock> DARKSLATE = registerBlock("darkslate",
             () -> new RotatableDarkslateBlock(DARKSLATE_PROPERTIES));
@@ -450,40 +483,6 @@ public class DDBlocks {
             () -> new GlowshroomLampBlock(BlockBehaviour.Properties.of().strength(0.3f, 0.3f).lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 12 : 0).sound(SoundType.GLASS)));
     public static final DeferredBlock<GlowshroomLanternBlock> GLOWSHROOM_LANTERN = registerBlock("glowshroom_lantern",
             () -> new GlowshroomLanternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).lightLevel(state -> 12)));
-
-    private static final List<String> TOMB_TYPES = ImmutableList.of(
-            "duskrock",
-            "darkslate",
-            "aridrock",
-            "glist",
-            "grimestone",
-            "andesite",
-            "granite",
-            "basalt",
-            "blackstone",
-            "diorite",
-            "tuff",
-            "deepslate",
-            "calcite",
-            "dripstone",
-            "prismarine",
-            "dark_prismarine"
-    );
-
-    public static final Map<String, DeferredBlock<TombBlock>> TOMBS = new HashMap<>();
-
-    static {
-        Supplier<TombBlock> supplier = () -> new TombBlock(blockProperties(4.0f, 10.0f, SoundType.DEEPSLATE, true).noOcclusion());
-        TOMB_TYPES.forEach(name -> {
-            if(name.equals("duskrock")) {
-                name = "tomb";
-            } else {
-                name += "_tomb";
-            }
-
-            TOMBS.put(name, registerBlock(name, supplier));
-        });
-    }
 
     public static List<DeferredBlock<? extends Block>> STRING_LIGHTS = new ArrayList<>();
 
