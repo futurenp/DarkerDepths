@@ -14,5 +14,5 @@
 
 ## Fixes
 
-* Fixed the glow and shell rendering of standing and wall-mounted Void Soul Torches around translucent blocks.
+* Fixed the glow and shell rendering of Void Soul Torches around translucent blocks.
 
